@@ -1,4 +1,6 @@
-use crate::commands::{Command, CommandNotFound, echo::Echo, exit::Exit};
+use crate::commands::{
+    Command, CommandNotFound, EmptyResult, echo::Echo, exit::Exit, r#type::Type,
+};
 
 pub fn parse_command(cmd: &mut str) -> Box<dyn Command> {
     let args: Vec<&str> = cmd.trim().split(' ').collect();
@@ -12,6 +14,15 @@ pub fn parse_command(cmd: &mut str) -> Box<dyn Command> {
                 }
             };
             Box::new(Echo { content })
+        }
+        "type" => {
+            if args.len() < 2 {
+                Box::new(EmptyResult)
+            } else {
+                Box::new(Type {
+                    cmd: args[1].to_string(),
+                })
+            }
         }
         "exit" => Box::new(Exit),
         _ => Box::new(CommandNotFound {

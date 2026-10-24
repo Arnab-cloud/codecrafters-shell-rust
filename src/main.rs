@@ -1,5 +1,6 @@
 #[allow(unused_imports)]
 mod commands;
+mod commands_list;
 mod ctx;
 mod parse;
 
