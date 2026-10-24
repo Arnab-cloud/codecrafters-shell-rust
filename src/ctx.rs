@@ -1,15 +1,20 @@
-use std::io::Stdin;
+use std::io::{Stdout, Write};
 
 pub struct Ctx {
-    pub stdin: Stdin,
+    stdout: Stdout,
     pub should_exit: bool,
 }
 
 impl Ctx {
-    pub fn new(stdin: Stdin) -> Ctx {
+    pub fn new(stdout: Stdout) -> Ctx {
         Ctx {
-            stdin,
+            stdout,
             should_exit: false,
         }
+    }
+
+    pub fn write(&mut self, content: String) {
+        self.stdout.write(content.as_bytes()).unwrap();
+        self.stdout.flush().unwrap();
     }
 }

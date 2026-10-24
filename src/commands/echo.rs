@@ -7,8 +7,7 @@ pub struct Echo {
 }
 
 impl Command for Echo {
-    fn execute(&mut self, _ctx: &mut Ctx) {
-        println!("{}", self.content);
-        io::stdout().flush().unwrap();
+    fn execute(&mut self, ctx: &mut Ctx) {
+        ctx.write(format!("{}\n", self.content));
     }
 }

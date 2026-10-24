@@ -1,43 +1,22 @@
 #[allow(unused_imports)]
 mod commands;
 mod ctx;
+mod parse;
 
-use std::io::{self, Write};
+use parse::parse_command;
+use std::io;
 
-use crate::{
-    commands::{Command, CommandNotFound, echo::Echo, exit::Exit},
-    ctx::Ctx,
-};
-
-fn parse_command(cmd: &mut str) -> Box<dyn Command> {
-    let args: Vec<&str> = cmd.trim().split(' ').collect();
-    match args[0] {
-        "echo" => {
-            let content = {
-                if args.len() < 2 {
-                    String::new()
-                } else {
-                    args[1..].join(&" ".to_string())
-                }
-            };
-            Box::new(Echo { content })
-        }
-        "exit" => Box::new(Exit),
-        _ => Box::new(CommandNotFound {
-            arg: args[0].to_owned(),
-        }),
-    }
-}
+use crate::{commands::Command, ctx::Ctx};
 
 fn main() {
     let mut buf = String::new();
-    let mut ctx = Ctx::new(io::stdin());
+    let stdin = io::stdin();
+    let mut ctx = Ctx::new(io::stdout());
 
     while !ctx.should_exit {
-        print!("$ ");
-        io::stdout().flush().unwrap();
+        ctx.write("$ ".to_owned());
 
-        io::stdin()
+        stdin
             .read_line(&mut buf)
             .expect("ERROR: failed to reade from stdin");
         parse_command(&mut buf).execute(&mut ctx);

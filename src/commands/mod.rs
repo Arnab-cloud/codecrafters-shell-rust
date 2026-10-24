@@ -13,8 +13,7 @@ pub struct CommandNotFound {
 }
 
 impl Command for CommandNotFound {
-    fn execute(&mut self, _ctx: &mut Ctx) {
-        println!("{}: command not found", self.arg);
-        io::stdout().flush().unwrap();
+    fn execute(&mut self, ctx: &mut Ctx) {
+        ctx.write(format!("{}: command not found\n", self.arg));
     }
 }
