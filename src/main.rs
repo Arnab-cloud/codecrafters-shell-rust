@@ -11,8 +11,15 @@ fn main() {
         io::stdin()
             .read_line(&mut buf)
             .expect("ERROR: failed to reade from stdin");
-        println!("{}: command not found", buf.trim());
-        io::stdout().flush().unwrap();
+        let cmd = buf.trim();
+        match cmd {
+            "exit" => break,
+            _ => {
+                println!("{}: command not found", buf.trim());
+                io::stdout().flush().unwrap();
+            }
+        }
+
         buf.clear();
     }
 }
