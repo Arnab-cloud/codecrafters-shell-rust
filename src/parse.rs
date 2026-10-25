@@ -1,8 +1,12 @@
-use crate::commands::{
-    Command, CommandNotFound, EmptyResult, echo::Echo, exit::Exit, r#type::Type,
+use crate::{
+    commands::{
+        Command, CommandNotFound, EmptyResult, echo::Echo, exit::Exit,
+        run_executable::RunExecutable, r#type::Type,
+    },
+    ctx::Ctx,
 };
 
-pub fn parse_command(cmd: &mut str) -> Box<dyn Command> {
+pub fn parse_command(cmd: &mut str, ctx: &Ctx) -> Box<dyn Command> {
     let args: Vec<&str> = cmd.trim().split(' ').collect();
     match args[0] {
         "echo" => {
@@ -25,8 +29,17 @@ pub fn parse_command(cmd: &mut str) -> Box<dyn Command> {
             }
         }
         "exit" => Box::new(Exit),
-        _ => Box::new(CommandNotFound {
-            arg: args[0].to_owned(),
-        }),
+        _ => {
+            let Some(path) = ctx.find_executable(args[0]) else {
+                return Box::new(CommandNotFound {
+                    arg: args[0].to_owned(),
+                });
+            };
+
+            Box::new(RunExecutable {
+                bin_path: path.file_name().unwrap().to_str().unwrap_or("").to_string(),
+                args: args[1..].iter().map(|val| val.to_string()).collect(),
+            })
+        }
     }
 }

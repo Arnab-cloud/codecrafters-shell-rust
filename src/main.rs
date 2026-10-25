@@ -2,6 +2,7 @@
 mod commands;
 mod commands_list;
 mod ctx;
+mod is_executable;
 mod parse;
 
 use parse::parse_command;
@@ -15,12 +16,12 @@ fn main() {
     let mut ctx = Ctx::new(io::stdout());
 
     while !ctx.should_exit {
-        ctx.write("$ ".to_owned());
+        ctx.write(b"$ ");
 
         stdin
             .read_line(&mut buf)
             .expect("ERROR: failed to reade from stdin");
-        parse_command(&mut buf).execute(&mut ctx);
+        parse_command(&mut buf, &ctx).execute(&mut ctx);
         buf.clear();
     }
 }

@@ -8,6 +8,6 @@ pub struct Echo {
 
 impl Command for Echo {
     fn execute(&mut self, ctx: &mut Ctx) {
-        ctx.write(format!("{}\n", self.content));
+        ctx.write(format!("{}\n", self.content).as_bytes());
     }
 }
