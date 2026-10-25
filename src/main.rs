@@ -4,6 +4,7 @@ mod commands_list;
 mod ctx;
 mod is_executable;
 mod parse;
+mod tilde;
 
 use parse::parse_command;
 use std::io;

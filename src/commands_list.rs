@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::sync::LazyLock;
 
-const COMMANDS_LIST: [&str; 4] = ["echo", "exit", "type", "pwd"];
+const COMMANDS_LIST: [&str; 5] = ["echo", "exit", "type", "pwd", "cd"];
 
 pub const COMMANDS: LazyLock<HashSet<&str>> = LazyLock::new(|| {
     let mut set = HashSet::new();

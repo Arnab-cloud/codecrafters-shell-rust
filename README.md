@@ -33,3 +33,11 @@ Note: This section is for stages 2 and beyond.
    the first time you run it. Subsequent runs will be fast.
 1. Run `codecrafters submit` to submit your solution to CodeCrafters. Test
    output will be streamed to your terminal.
+
+# SOME ISSUES with cd
+-   cd with no args goes to $HOME (USERPROFILE on Windows), and cd ~ or ~/foo needs tilde expansion done by you.
+-   cd - swaps with $OLDPWD and prints the new directory.
+-   Logical vs physical paths: bash’s default is logical (cd .. after going through a symlink returns you to the symlink’s parent), while cd -P is physical. Rust’s current_dir() always returns the physical path, so if you want logical behavior you need to track $PWD yourself and normalize .. lexically before calling chdir.
+-   CDPATH is optional, but some shells search it for relative targets.
+-   Windows: set_current_dir handles drive-letter paths, but remember that the cwd is process-wide and paths like D:foo are drive-relative. Also, current_dir() may return \\?\-prefixed paths if you canonicalize, so avoid fs::canonicalize for display.
+-   Child processes inherit the cwd automatically, so cd must be a builtin run in the shell process itself, not spawned as a child.
