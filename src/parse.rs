@@ -1,6 +1,6 @@
 use crate::{
     commands::{
-        Command, CommandNotFound, EmptyResult, echo::Echo, exit::Exit,
+        Command, CommandNotFound, EmptyResult, echo::Echo, exit::Exit, pwd::Pwd,
         run_executable::RunExecutable, r#type::Type,
     },
     ctx::Ctx,
@@ -28,6 +28,7 @@ pub fn parse_command(cmd: &mut str, ctx: &Ctx) -> Box<dyn Command> {
                 })
             }
         }
+        "pwd" => Box::new(Pwd),
         "exit" => Box::new(Exit),
         _ => {
             let Some(path) = ctx.find_executable(args[0]) else {
