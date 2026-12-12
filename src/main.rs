@@ -19,9 +19,14 @@ fn main() {
     while !ctx.should_exit {
         ctx.write(b"$ ");
 
-        stdin
+        if stdin
             .read_line(&mut buf)
-            .expect("ERROR: failed to reade from stdin");
+            .expect("ERROR: failed to reade from stdin")
+            == 0
+        {
+            println!();
+            break;
+        }
         parse_command(&mut buf, &ctx).execute(&mut ctx);
         buf.clear();
     }
