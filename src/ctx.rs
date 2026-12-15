@@ -1,8 +1,6 @@
-use crate::is_executable::is_executable;
 use std::env;
-use std::fs;
 use std::io::{Stdout, Write};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 pub struct Ctx {
     stdout: Stdout,
@@ -32,39 +30,46 @@ fn find_executable_in_path(cmd: &str) -> Option<PathBuf> {
         return None;
     };
 
+    let path_exts = env::var_os("PATHEXT")
+        .unwrap_or(".COM;.EXE;.BAT;.CMD".into())
+        .to_str()
+        .unwrap_or("")
+        .to_owned();
+
     for path in env::split_paths(&paths) {
-        if path.is_dir() {
-            for filepath in fs::read_dir(&path).unwrap() {
-                let Ok(filepath) = filepath else {
-                    continue;
-                };
-                let filepath = filepath.path();
-                let Some(file_stem) = get_file_stem(&filepath) else {
-                    continue;
-                };
-                if file_stem.eq(cmd) && is_executable(&filepath) {
-                    return Some(filepath);
+        if path.is_empty() {
+            continue;
+        }
+
+        let mut candidate_path = path.to_owned();
+        candidate_path.push(cmd);
+
+        #[cfg(target_os = "windows")]
+        {
+            if let Some(ext) = candidate_path.extension() {
+                if let Some(_) = path_exts.find(&ext.to_str().unwrap().to_uppercase()) {
+                    if candidate_path.is_file() {
+                        return Some(candidate_path);
+                    }
+                }
+            }
+
+            for ext in path_exts.split(';').into_iter() {
+                let candidate_path_ext =
+                    candidate_path.with_added_extension(ext[1..].to_lowercase());
+                if candidate_path_ext.is_file() {
+                    return Some(candidate_path_ext);
                 }
             }
         }
-        if let Some(file_stem) = get_file_stem(&path)
-            && file_stem.eq(cmd)
+
+        #[cfg(not(target_os = "windows"))]
         {
-            return Some(path);
+            use crate::is_executable::is_executable;
+            if candidate_path.is_file() && is_execuatable(candidate_path) {
+                return Some(candidate_path);
+            }
         }
     }
     None
-}
-
-fn get_file_stem(path: &Path) -> Option<String> {
-    if !path.is_file() {
-        return None;
-    }
-    let Some(filename) = path.file_name() else {
-        return None;
-    };
-    let Some(filename) = filename.to_str() else {
-        return None;
-    };
-    Some(filename.split('.').next().unwrap_or("").to_string())
 }
