@@ -60,7 +60,7 @@ fn find_executable_in_path(cmd: &str) -> Option<PathBuf> {
         #[cfg(not(target_os = "windows"))]
         {
             use crate::is_executable::is_executable;
-            if candidate_path.is_file() && is_execuatable(candidate_path) {
+            if candidate_path.is_file() && is_executable(&candidate_path) {
                 return Some(candidate_path);
             }
         }
@@ -101,7 +101,7 @@ fn find_executable_in_path(cmd: &str) -> Option<PathBuf> {
         #[cfg(not(target_os = "windows"))]
         {
             use crate::is_executable::is_executable;
-            if candidate_path.is_file() && is_execuatable(candidate_path) {
+            if candidate_path.is_file() && is_executable(&candidate_path) {
                 return Some(candidate_path);
             }
         }
