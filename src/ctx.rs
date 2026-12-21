@@ -28,7 +28,7 @@ impl Ctx {
         }
         #[cfg(target_os = "windows")]
         {
-            find_executable_windows(path)
+            find_executable_windows(executable)
         }
         #[cfg(not(target_os = "windows"))]
         {
@@ -106,7 +106,7 @@ fn check_ext_variants(path: &Path, path_exts: &[String]) -> Option<PathBuf> {
                 continue;
             }
             if !is_executable(path) {
-                return None;
+                continue;
             }
             return Some(path.to_path_buf());
         }
