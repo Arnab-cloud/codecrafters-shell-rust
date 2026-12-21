@@ -1,7 +1,7 @@
 use crate::{
     commands::{
         Command, CommandNotFound, EmptyResult, cd::Cd, echo::Echo, exit::Exit, pwd::Pwd,
-        run_executable::RunExecutable, r#type::Type,
+        run_executable::RunExecutable, skip::Skip, r#type::Type,
     },
     ctx::Ctx,
 };
@@ -33,6 +33,7 @@ pub fn parse_command(cmd: &mut str, ctx: &Ctx) -> Box<dyn Command> {
         "cd" => Box::new(Cd {
             target: args.get(1).map(|val| String::from(*val)),
         }),
+        "" => Box::new(Skip {}),
         _ => {
             let Some(path) = ctx.find_executable(args[0]) else {
                 return Box::new(CommandNotFound {
@@ -41,7 +42,7 @@ pub fn parse_command(cmd: &mut str, ctx: &Ctx) -> Box<dyn Command> {
             };
 
             Box::new(RunExecutable {
-                bin_path: path.file_name().unwrap().to_str().unwrap_or("").to_string(),
+                bin_path: path.into_string().unwrap_or("".into()),
                 args: args[1..].iter().map(|val| val.to_string()).collect(),
             })
         }

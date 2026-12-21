@@ -3,6 +3,7 @@ pub mod echo;
 pub mod exit;
 pub mod pwd;
 pub mod run_executable;
+pub mod skip;
 pub mod r#type;
 
 use crate::ctx::Ctx;
